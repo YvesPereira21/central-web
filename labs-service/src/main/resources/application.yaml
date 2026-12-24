@@ -21,7 +21,7 @@ spring:
     name: labs-service
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:centralweb_labs}
+    url: jdbc:postgresql://localhost:5434/${POSTGRES_DB:centralweb_labs}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:sua_senha_aqui}
     driver-class-name: org.postgresql.Driver
