@@ -1,6 +1,7 @@
 spring:
   application:
     name: backend
+
   ai:
     mcp:
       server:
@@ -8,11 +9,13 @@ spring:
         version: 1.0.0
         type: SYNC
         protocol: STREAMABLE
+
   datasource:
     url: jdbc:postgresql://localhost:5432/${POSTGRES_DB}
     username: ${POSTGRES_USER:postgres}
     password: ${POSTGRES_PASSWORD:sua_senha_aqui}
     driver-class-name: org.postgresql.Driver
+
   jpa:
     show-sql: true
     properties:
@@ -22,6 +25,7 @@ spring:
       ddl-auto: validate
   profiles:
     active: development
+
   security:
     oauth2:
       client:
@@ -32,20 +36,48 @@ spring:
             scope:
               - email
               - profile
+
   flyway:
     enabled: true
     clean-disabled: true
     baseline-on-migrate: true
     baseline-version: 1
     validate-on-migrate: false
+
   data:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6380}
 
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:secretpassword123}
+    virtual-host: ${RABBITMQ_VIRTUAL_HOST:myapp}
+    template:
+      retry:
+        enabled: true
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-retries: 3
+          initial-interval: 2s
+          multiplier: 2.0
+          max-interval: 10s
+
 app:
   oauth2:
     redirect-uri: ${FRONTEND_OAUTH2_REDIRECT_URI:http://localhost:4200/oauth2-redirect}
+  rabbitmq:
+    exchange: labs.events.exchange
+    queue: labs.exercise.completed.queue
+    routing-key: exercise.completed
+    dlx: labs.events.dlx
+    dlq: labs.exercise.completed.dlq
+    dlq-routing-key: exercise.completed.dlq
 
 file:
   upload-dir: uploads/profiles/

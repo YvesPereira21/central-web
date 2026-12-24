@@ -4,14 +4,22 @@ spring:
     driverClassName: org.h2.Driver
     username: sa
     password: ""
+
   jpa:
     database-platform: org.hibernate.dialect.H2Dialect
     hibernate:
       ddl-auto: create-drop
+
   flyway:
     enabled: false
+
   cache:
     type: none
+
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false #avoid initialize rabbitmq while tests is running
 
 app:
   search:

@@ -19,6 +19,7 @@ spring:
 
   application:
     name: labs-service
+
   datasource:
     url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:centralweb_labs}
     username: ${POSTGRES_USER:postgres}
@@ -50,7 +51,6 @@ spring:
 app:
   rabbitmq:
     exchange: labs.events.exchange
-    queue: labs.exercise.completed.queue
     routing-key: exercise.completed
   piston:
     base-url: ${PISTON_BASE_URL:http://localhost:2000}

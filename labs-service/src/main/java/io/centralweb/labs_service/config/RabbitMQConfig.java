@@ -14,12 +14,6 @@ public class RabbitMQConfig {
     @Value("${app.rabbitmq.exchange}")
     private String exchangeName;
 
-    @Value("${app.rabbitmq.queue}")
-    private String queueName;
-
-    @Value("${app.rabbitmq.routing-key}")
-    private String routingKey;
-
     @Bean
     public MessageConverter jsonMessageConverter(JsonMapper jsonMapper) {
         return new JacksonJsonMessageConverter(jsonMapper);
@@ -30,17 +24,5 @@ public class RabbitMQConfig {
         return ExchangeBuilder.directExchange(exchangeName)
                 .durable(true)
                 .build();
-    }
-
-    @Bean
-    public Queue exerciseCompletedQueue() {
-        return QueueBuilder.durable(queueName).build();
-    }
-
-    @Bean
-    public Binding exerciseCompletedBinding(Queue exerciseCompletedQueue, DirectExchange directExchange) {
-        return BindingBuilder.bind(exerciseCompletedQueue)
-                .to(directExchange)
-                .with(routingKey);
     }
 }
