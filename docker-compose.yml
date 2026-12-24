@@ -47,6 +47,11 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - TOKEN_SECRET=minha-chave-secreta-padrao-desenvolvimento-12345678
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=admin
+      - SPRING_RABBITMQ_PASSWORD=secretpassword123
+      - SPRING_RABBITMQ_VIRTUAL_HOST=myapp
     volumes:
       - uploads_data:/app/uploads
     depends_on:
@@ -54,7 +59,79 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  labs-service:
+    build:
+      context: ./labs-service
+      dockerfile: Dockerfile
+    container_name: labs-service
+    restart: unless-stopped
+    ports:
+      - "8091:8081"
+    environment:
+      - POSTGRES_DB=centralweb_labs
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgrespassword
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/centralweb_labs
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgrespassword
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - TOKEN_SECRET=minha-chave-secreta-padrao-desenvolvimento-12345678
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - SPRING_RABBITMQ_PORT=5672
+      - SPRING_RABBITMQ_USERNAME=admin
+      - SPRING_RABBITMQ_PASSWORD=secretpassword123
+      - SPRING_RABBITMQ_VIRTUAL_HOST=myapp
+      - PISTON_BASE_URL=http://piston:2000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      piston:
+        condition: service_started
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    hostname: rabbitmq-node
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: secretpassword123
+      RABBITMQ_DEFAULT_VHOST: myapp
+      RABBITMQ_ERLANG_COOKIE: "unique-secret-cookie"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  piston:
+    image: ghcr.io/engineer-man/piston
+    container_name: centralweb_piston
+    restart: unless-stopped
+    privileged: true
+    ports:
+      - "2000:2000"
+    volumes:
+      - piston_packages:/piston/packages
+    tmpfs:
+      - /tmp:exec
 
 volumes:
   postgres_data:
   uploads_data:
+  rabbitmq_data:
+    driver: local
+  piston_packages:

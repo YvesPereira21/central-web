@@ -1,0 +1,58 @@
+server:
+  port: 8081
+
+spring:
+  http:
+    clients:
+      connect-timeout: 5s
+      read-timeout: 15s
+
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:admin}
+    password: ${RABBITMQ_PASSWORD:secretpassword123}
+    virtual-host: ${RABBITMQ_VIRTUAL_HOST:myapp}
+    template:
+      retry:
+        enabled: true
+
+  application:
+    name: labs-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:centralweb_labs}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:sua_senha_aqui}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+  profiles:
+    active: development
+
+  flyway:
+    enabled: true
+    clean-disabled: true
+    baseline-on-migrate: true
+    baseline-version: 1
+    validate-on-migrate: false
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+
+app:
+  rabbitmq:
+    exchange: labs.events.exchange
+    queue: labs.exercise.completed.queue
+    routing-key: exercise.completed
+  piston:
+    base-url: ${PISTON_BASE_URL:http://localhost:2000}
+
+TOKEN_SECRET: ${TOKEN_SECRET:minha-chave-secreta-padrao-desenvolvimento-12345678}
